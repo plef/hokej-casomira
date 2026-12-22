@@ -87,6 +87,20 @@ test('a repeated face-off takes the last run back, penalties included', () => {
     assert.strictEqual(Core.rewind(game), 0);
 });
 
+test('a timeout stops the game, counts down and ends by itself or with the next start', () => {
+    const game = startedGame();
+    const penalty = Core.addPenalty(game, 'home', '3', 'minor');
+    Core.toggleTimeout(game);
+    assert.strictEqual(game.running, false);
+    assert.strictEqual(Core.tick(game, 30000).timeoutEnd, false);
+    assert.strictEqual(Core.tick(game, 30000).timeoutEnd, true);
+    assert.strictEqual(game.elapsed, 0);
+    assert.strictEqual(serving(game, penalty.id).remaining, 90000);
+    Core.toggleTimeout(game);
+    Core.startClock(game);
+    assert.strictEqual(game.timeoutLeft, 0);
+});
+
 test('events are timed from the start of the match', () => {
     const game = startedGame();
     game.period = 2;

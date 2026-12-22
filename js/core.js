@@ -3,9 +3,9 @@
     'use strict';
 
     const PROFILES = {
-        extraliga: { name: 'Extraliga', periods: 3, periodMin: 15, penaltySec: 90, breakSec: 60 },
-        liga1: { name: '1. liga', periods: 2, periodMin: 20, penaltySec: 60, breakSec: 60 },
-        liga2: { name: '2. liga', periods: 2, periodMin: 20, penaltySec: 60, breakSec: 60 },
+        extraliga: { name: 'Extraliga', periods: 3, periodMin: 15, penaltySec: 90, breakSec: 60, timeoutSec: 60 },
+        liga1: { name: '1. liga', periods: 2, periodMin: 20, penaltySec: 60, breakSec: 60, timeoutSec: 60 },
+        liga2: { name: '2. liga', periods: 2, periodMin: 20, penaltySec: 60, breakSec: 60, timeoutSec: 60 },
     };
     const PENALTY_TYPES = {
         minor: 'Základní',
@@ -26,6 +26,7 @@
             elapsed: 0, // within the current period
             played: 0, // whole game, used to bring back expired penalties after a clock correction
             breakLeft: 0,
+            timeoutLeft: 0,
             events: [], // goals and penalties, the source of the match record
             penalties: [], // penalties not served yet
             expired: [],
@@ -93,13 +94,18 @@
 
     /* Advance the clock or the break. Returns what happened so the UI can react. */
     function tick(game, ms) {
-        const events = { expired: [], periodEnd: false, breakEnd: false, lastMinute: false };
+        const events = { expired: [], periodEnd: false, breakEnd: false, timeoutEnd: false, lastMinute: false };
         if (game.breakLeft > 0) {
             game.breakLeft = Math.max(0, game.breakLeft - ms);
             if (game.breakLeft === 0) {
                 events.breakEnd = true;
                 nextPeriod(game);
             }
+            return events;
+        }
+        if (game.timeoutLeft > 0) {
+            game.timeoutLeft = Math.max(0, game.timeoutLeft - ms);
+            events.timeoutEnd = game.timeoutLeft === 0;
             return events;
         }
         if (!game.running) {
@@ -162,6 +168,7 @@
 
     function startClock(game) {
         game.running = true;
+        game.timeoutLeft = 0; // the puck may be dropped before the timeout is counted down
         game.lastStart = { period: game.period, elapsed: game.elapsed };
     }
 
@@ -174,7 +181,18 @@
         return ran;
     }
 
+    /* Stops the game clock and counts the timeout down; a second call ends it early. */
+    function toggleTimeout(game) {
+        if (game.timeoutLeft > 0) {
+            game.timeoutLeft = 0;
+        } else if (!game.breakLeft && !isFinished(game)) {
+            game.running = false;
+            game.timeoutLeft = (game.profile.timeoutSec || 60) * 1000;
+        }
+    }
+
     function nextPeriod(game) {
+        game.timeoutLeft = 0;
         game.running = false;
         game.breakLeft = 0;
         if (game.period < game.profile.periods) {
@@ -385,6 +403,7 @@
         sinceStart,
         startClock,
         rewind,
+        toggleTimeout,
         nextPeriod,
         addGoal,
         addPenalty,

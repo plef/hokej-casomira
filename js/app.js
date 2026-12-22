@@ -8,6 +8,7 @@ function main() {
     const ACTIONS = {
         toggle: ['Start / stop', 'Space'],
         rewind: ['Vrátit poslední spuštění', 'KeyR'],
+        timeout: ['Timeout', 'KeyU'],
         goalHome: ['Gól domácí', 'KeyQ'],
         goalAway: ['Gól hosté', 'KeyP'],
         saveHome: ['Zákrok domácího brankáře', 'KeyA'],
@@ -24,7 +25,9 @@ function main() {
     const saved = store.load();
     const settings = {
         profileId: saved.profileId || 'extraliga',
-        profiles: { ...structuredClone(Core.PROFILES), ...saved.profiles },
+        /* Field by field, so that a profile saved earlier gets the fields added since then. */
+        profiles: Object.fromEntries(Object.entries(Core.PROFILES)
+            .map(([id, profile]) => [id, { ...profile, ...(saved.profiles || {})[id] }])),
         keys: Object.fromEntries(Object.entries(ACTIONS).map(([action, [, code]]) => [action, code])),
         stadionUrl: saved.stadionUrl || '',
         periodHorn: saved.periodHorn !== false,
@@ -59,7 +62,7 @@ function main() {
         const now = performance.now();
         const events = Core.tick(game, now - lastTick);
         lastTick = now;
-        if (events.breakEnd || (events.periodEnd && settings.periodHorn)) {
+        if (events.breakEnd || events.timeoutEnd || (events.periodEnd && settings.periodHorn)) {
             Sound.horn();
         } else if (events.expired.length) {
             Sound.penalty();
@@ -109,6 +112,10 @@ function main() {
                 });
             }
         });
+    }
+
+    function timeout() {
+        act(() => Core.toggleTimeout(game));
     }
 
     function goal(team) {
@@ -341,6 +348,7 @@ function main() {
     const run = {
         toggle,
         rewind,
+        timeout,
         goalHome: () => goal('home'),
         goalAway: () => goal('away'),
         saveHome: () => addSave('home'),
@@ -458,13 +466,19 @@ function main() {
         $('#rewind').disabled = !Core.sinceStart(game);
         const inBreak = game.breakLeft > 0;
         const finished = Core.isFinished(game);
-        $('#clock').textContent = Core.formatTime(inBreak ? game.breakLeft : Core.timeLeft(game));
+        const inTimeout = game.timeoutLeft > 0;
+        const pause = inBreak ? game.breakLeft : game.timeoutLeft;
+        $('#clock').textContent = Core.formatTime(inBreak || inTimeout ? pause : Core.timeLeft(game));
         $('#clock').classList.toggle('running', game.running);
-        $('#clock').classList.toggle('break', inBreak);
+        $('#clock').classList.toggle('break', inBreak || inTimeout);
+        $('#timeout-label').textContent = inTimeout ? 'Ukončit timeout' : 'Timeout';
+        $('#timeout').disabled = inBreak || finished;
         const part = `${game.period}. ${game.profile.periods === 2 ? 'poločas' : 'třetina'}`;
         let period = part;
         if (inBreak) {
             period = `Přestávka po: ${part}`;
+        } else if (inTimeout) {
+            period = `Timeout, ve hře zbývá ${Core.formatTime(Core.timeLeft(game))}`;
         } else if (finished) {
             period = 'Konec zápasu';
         } else if (game.period === game.profile.periods && Core.timeLeft(game) <= 60000) {
@@ -706,6 +720,7 @@ function main() {
     });
     $('#toggle').addEventListener('click', toggle);
     $('#rewind').addEventListener('click', rewind);
+    $('#timeout').addEventListener('click', timeout);
     $('#horn').addEventListener('click', run.horn);
     $('#undo').addEventListener('click', undo);
     $('#suggestion-yes').addEventListener('click', () => answerSuggestion(true));
@@ -930,11 +945,12 @@ function main() {
 
     let lastSave = 0;
     setInterval(() => {
-        const ticking = game.running || game.breakLeft > 0;
+        const ticking = game.running || game.breakLeft > 0 || game.timeoutLeft > 0;
         advance();
         if (ticking) {
             render();
-            if (!(game.running || game.breakLeft) || performance.now() - lastSave > 1000) {
+            const idle = !(game.running || game.breakLeft || game.timeoutLeft);
+            if (idle || performance.now() - lastSave > 1000) {
                 lastSave = performance.now();
                 save();
             }
