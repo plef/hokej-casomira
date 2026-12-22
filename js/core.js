@@ -93,7 +93,7 @@
 
     /* Advance the clock or the break. Returns what happened so the UI can react. */
     function tick(game, ms) {
-        const events = { expired: [], periodEnd: false, breakEnd: false };
+        const events = { expired: [], periodEnd: false, breakEnd: false, lastMinute: false };
         if (game.breakLeft > 0) {
             game.breakLeft = Math.max(0, game.breakLeft - ms);
             if (game.breakLeft === 0) {
@@ -105,7 +105,8 @@
         if (!game.running) {
             return events;
         }
-        let rest = Math.min(ms, timeLeft(game));
+        const before = timeLeft(game);
+        let rest = Math.min(ms, before);
         while (rest > 0) {
             const active = allRunning(game);
             const step = Math.min(rest, ...active.map((penalty) => penalty.remaining));
@@ -121,6 +122,7 @@
                 }
             }
         }
+        events.lastMinute = game.period === game.profile.periods && before > 60000 && timeLeft(game) <= 60000;
         if (timeLeft(game) === 0) {
             game.running = false;
             game.breakLeft = isFinished(game) ? 0 : game.profile.breakSec * 1000;

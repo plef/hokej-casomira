@@ -24,7 +24,20 @@
         }
     }
 
+    function say(text) {
+        if (root.speechSynthesis) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'cs-CZ';
+            root.speechSynthesis.speak(utterance);
+        }
+    }
+
     root.Sound = {
+        /* The chime is heard even on a computer without a Czech voice. */
+        lastMinute: () => {
+            play('triangle', [[660, 0, 0.3], [880, 0.35, 0.5]]);
+            setTimeout(() => say('Poslední minuta zápasu.'), 900);
+        },
         horn: () => play('sawtooth', [[220, 0, 1.8], [277, 0, 1.8]]),
         goal: () => play('square', [[392, 0, 0.18], [523, 0.2, 0.18], [659, 0.4, 0.18], [784, 0.6, 0.7]]),
         penalty: () => play('triangle', [[880, 0, 0.2], [660, 0.25, 0.35]]),

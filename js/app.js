@@ -24,6 +24,8 @@ function main() {
         profiles: { ...structuredClone(Core.PROFILES), ...saved.profiles },
         keys: Object.fromEntries(Object.entries(ACTIONS).map(([action, [, code]]) => [action, code])),
         stadionUrl: saved.stadionUrl || '',
+        periodHorn: saved.periodHorn !== false,
+        lastMinute: saved.lastMinute !== false,
     };
     Object.assign(settings.keys, saved.keys);
     let game = saved.game || Core.createGame(settings.profiles[settings.profileId]);
@@ -52,10 +54,13 @@ function main() {
         const now = performance.now();
         const events = Core.tick(game, now - lastTick);
         lastTick = now;
-        if (events.periodEnd || events.breakEnd) {
+        if (events.breakEnd || (events.periodEnd && settings.periodHorn)) {
             Sound.horn();
         } else if (events.expired.length) {
             Sound.penalty();
+        }
+        if (events.lastMinute && settings.lastMinute) {
+            Sound.lastMinute();
         }
     }
 
@@ -434,6 +439,8 @@ function main() {
             period = `Přestávka po: ${part}`;
         } else if (finished) {
             period = 'Konec zápasu';
+        } else if (game.period === game.profile.periods && Core.timeLeft(game) <= 60000) {
+            period = `${part}, poslední minuta`;
         }
         $('#period').textContent = period;
         $('#next-period').disabled = game.period >= game.profile.periods;
@@ -475,6 +482,8 @@ function main() {
 
     function renderSettings() {
         $('#stadion-url').value = settings.stadionUrl;
+        $('#period-horn').checked = settings.periodHorn;
+        $('#last-minute').checked = settings.lastMinute;
         for (const input of document.querySelectorAll('[id^="set-"]')) {
             input.value = settings.profiles[settings.profileId][input.id.slice(4)];
         }
@@ -719,6 +728,8 @@ function main() {
                 profile[input.id.slice(4)] = Number(input.value);
             }
         }
+        settings.periodHorn = $('#period-horn').checked;
+        settings.lastMinute = $('#last-minute').checked;
         if ($('#stadion-url').checkValidity()) {
             settings.stadionUrl = $('#stadion-url').value;
         }
@@ -729,6 +740,7 @@ function main() {
         });
         renderStadion();
     });
+    $('#test-last-minute').addEventListener('click', () => Sound.lastMinute());
     $('#bindings').addEventListener('click', (event) => {
         const button = event.target.closest('[data-bind]');
         if (!button) {

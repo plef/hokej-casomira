@@ -20,6 +20,13 @@ Otevřete `index.html` v prohlížeči.
 
 Hodnoty jde upravit v Nastavení.
 
+## Zvuky
+
+- Siréna na konci třetiny či poločasu, v Nastavení ji jde vypnout.
+- Hlášení poslední minuty zápasu (znělka a hlas), ve výchozím stavu zapnuté, v Nastavení ho jde vypnout.
+  Hlas závisí na češtině nainstalované v počítači; tlačítkem Vyzkoušet hlášení ho ověřte před zápasem.
+- Siréna na konci přestávky a zvuky gólu a vyloučení.
+
 ## Klávesy
 
 Klávesy se určují podle fyzické polohy, popisky odpovídají anglické klávesnici. Dají se změnit v Nastavení.

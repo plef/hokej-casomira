@@ -100,6 +100,8 @@ Na výšku formátu A4:
 ## 7. Zvuky
 
 - Siréna, gól a vyloučení. [hotovo]
+- Sirénu na konci třetiny či poločasu jde v Nastavení vypnout. [hotovo]
+- Hlášení, že běží poslední minuta zápasu (jen v poslední části), výchozí zapnuté a vypínatelné. [hotovo]
 - Hlášení vyloučených mluveným slovem. [později]
 
 ## 8. Aplikace Stadionu (tjsb.cz, krasohala)

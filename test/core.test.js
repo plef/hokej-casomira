@@ -61,6 +61,16 @@ test('there is no break and no overtime after the last period', () => {
     assert.strictEqual(game.period, 2);
 });
 
+test('the last minute is reported once and only in the last period', () => {
+    const game = startedGame('liga1');
+    game.elapsed = Core.periodLength(game) - 61000;
+    assert.strictEqual(Core.tick(game, 2000).lastMinute, false);
+    game.period = 2;
+    game.elapsed = Core.periodLength(game) - 61000;
+    assert.strictEqual(Core.tick(game, 2000).lastMinute, true);
+    assert.strictEqual(Core.tick(game, 2000).lastMinute, false);
+});
+
 test('events are timed from the start of the match', () => {
     const game = startedGame();
     game.period = 2;
