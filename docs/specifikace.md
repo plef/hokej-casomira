@@ -76,6 +76,8 @@ Obsahuje:
 - vyloučení: čas, strana, číslo hráče, délka trestu,
 - počty zákroků obou brankářů.
 
+Zápis jde také stáhnout jako tabulku CSV. [hotovo]
+
 Aplikace ukládá každou událost s herním časem.
 Vrácená událost se ze zápisu odstraní.
 

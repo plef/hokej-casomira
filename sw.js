@@ -22,7 +22,8 @@ self.addEventListener('install', (event) => {
 async function respond(request) {
     const cache = await caches.open(CACHE);
     try {
-        const response = await fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+        /* Always ask the server, otherwise a new script could meet an old page from the browser's HTTP cache. */
+        const response = await fetch(request.url, { cache: 'no-cache', signal: AbortSignal.timeout(TIMEOUT_MS) });
         if (response.ok) {
             await cache.put(request, response.clone());
             return response;

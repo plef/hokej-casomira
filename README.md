@@ -58,7 +58,13 @@ Klávesy se určují podle fyzické polohy, popisky odpovídají anglické kláv
 
 ## Zápis
 
-Tlačítko Zápis (PDF) zastaví čas a zobrazí zápis. V tiskovém dialogu zvolte uložení do PDF.
+Tlačítko Zápis zastaví čas a zobrazí zápis. Odtud ho lze:
+
+- vytisknout nebo v tiskovém dialogu uložit jako PDF,
+- stáhnout jako tabulku CSV (oddělovač středník, jak čeká český Excel).
+
+V tabulce jsou časy ve tvaru hodiny:minuty:sekundy a stav zápasu ve dvou sloupcích, aby je tabulkový procesor
+nepřevedl na něco jiného.
 
 ## Aby se data neztratila
 

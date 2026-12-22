@@ -302,13 +302,15 @@ function main() {
         return openGame(next);
     }
 
-    function download(data) {
-        const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    function download(content, type, extension) {
+        const blob = new Blob([content], { type });
         const link = make('a', { href: URL.createObjectURL(blob) });
-        link.download = `zapas-${new Date().toISOString().slice(0, 10)}.json`;
+        link.download = `zapas-${(game.info.start || new Date().toISOString()).slice(0, 10)}.${extension}`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
+
+    const teamNames = () => ({ home: teamName('home'), away: teamName('away') });
 
     function renderArchive() {
         const items = store.archived().map(({ savedAt, game: item }) => {
@@ -610,8 +612,7 @@ function main() {
             game.running = false;
         });
         closeForms();
-        const names = { home: teamName('home'), away: teamName('away') };
-        $('#report article').replaceChildren(...Report.build(game, names));
+        $('#report article').replaceChildren(...Report.build(game, teamNames()));
         $('#report').hidden = false;
         $('main').hidden = true;
     }
@@ -704,7 +705,7 @@ function main() {
         renderArchive();
         $('#archive').showModal();
     });
-    $('#export').addEventListener('click', () => download(game));
+    $('#export').addEventListener('click', () => download(JSON.stringify(game), 'application/json', 'json'));
     $('#import').addEventListener('change', (event) => importBackup(event.target));
     $('#subtract').addEventListener('click', () => act(() => {
         game.running = true;
@@ -817,6 +818,9 @@ function main() {
     $('#open-report').addEventListener('click', showReport);
     $('#close-report').addEventListener('click', hideReport);
     $('#print').addEventListener('click', () => window.print());
+    $('#save-csv').addEventListener('click', () => {
+        download(Report.toCsv(game, teamNames()), 'text/csv;charset=utf-8', 'csv');
+    });
 
     $('#open-info').addEventListener('click', () => {
         for (const input of document.querySelectorAll('[data-info]')) {
