@@ -107,6 +107,11 @@ Na výšku formátu A4:
 - Zobrazení v rámu vedle naší aplikace. [naprogramováno, neověřeno]
 - Společný start a stop. [později]
 
-## 9. Otevřené otázky
+## 9. Spolehlivost [hotovo]
+
+- Výpadek internetu nesmí aplikaci zastavit.
+- Omylem zavřená aplikace nebo omylem založený nový zápas nesmí znamenat ztrátu dat.
+
+## 10. Otevřené otázky
 
 Žádné. Délky 5 a 10 minut jsou potvrzené pro všechny soutěže.

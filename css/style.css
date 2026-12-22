@@ -333,3 +333,19 @@ h3, h4 {
         padding: 0;
     }
 }
+
+#locked {
+    padding: 3rem 1rem;
+    text-align: center;
+    font-size: 1.3rem;
+}
+
+#archive ul {
+    min-width: 30rem;
+    max-width: 90vw;
+}
+
+#archive li {
+    gap: 1rem;
+    font-size: 1rem;
+}

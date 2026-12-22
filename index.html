@@ -10,8 +10,21 @@
     <div id="focus-warning" class="warning" hidden>
         Klávesy teď patří aplikaci Stadionu. Klikněte sem, aby zase ovládaly časomíru.
     </div>
+    <div id="locked" hidden>
+        <p>Časomíra už běží v jiném okně nebo panelu. Pracujte tam, jinak by se data přepisovala.</p>
+        <button id="retry" type="button">Zkusit znovu</button>
+    </div>
     <main>
         <section id="panel">
+            <div id="storage-warning" class="warning" hidden>
+                Data se nedaří uložit do prohlížeče! Stáhněte si zálohu v Uložených zápasech.
+            </div>
+            <div id="restored" class="warning" hidden>
+                <span></span>
+                <button id="subtract" type="button"></button>
+                <button id="keep-time" type="button">Ponechat čas</button>
+            </div>
+
             <header>
                 <select id="profile" aria-label="Profil soutěže"></select>
                 <span id="period"></span>
@@ -19,6 +32,7 @@
                 <button id="open-info" type="button">Údaje o zápase</button>
                 <button id="open-report" type="button">Zápis (PDF)</button>
                 <button id="new-game" type="button">Nový zápas</button>
+                <button id="open-archive" type="button">Uložené zápasy</button>
                 <button id="open-settings" type="button">Nastavení</button>
             </header>
 
@@ -124,6 +138,17 @@
         <article></article>
     </section>
 
+    <dialog id="archive">
+        <form method="dialog">
+            <h2>Uložené zápasy</h2>
+            <p>Sem se ukládá zápas při založení nového nebo při obnovení jiného.</p>
+            <ul></ul>
+            <button id="export" type="button">Stáhnout zálohu aktuálního zápasu</button>
+            <label>Nahrát zálohu <input id="import" type="file" accept="application/json,.json"></label>
+            <button>Zavřít</button>
+        </form>
+    </dialog>
+
     <dialog id="info">
         <form method="dialog">
             <h2>Údaje o zápase</h2>
@@ -158,6 +183,7 @@
     </dialog>
 
     <script src="js/core.js"></script>
+    <script src="js/store.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/report.js"></script>
     <script src="js/app.js"></script>

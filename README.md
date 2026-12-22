@@ -45,7 +45,18 @@ Klávesy se určují podle fyzické polohy, popisky odpovídají anglické kláv
 ## Zápis
 
 Tlačítko Zápis (PDF) zastaví čas a zobrazí zápis. V tiskovém dialogu zvolte uložení do PDF.
-Data zápasu jsou uložená jen v prohlížeči. **Nový zápas je smaže**, zápis proto uložte předem.
+
+## Aby se data neztratila
+
+- Zápas se průběžně ukládá v prohlížeči. Po zavření nebo pádu se obnoví se zastaveným časem a pokud časomíra
+  běžela, nabídne odečtení doby, po kterou byla aplikace zavřená.
+- Nový zápas, změna profilu i obnovení jiného zápasu ten současný uloží do Uložených zápasů (posledních 30).
+- Zálohu zápasu jde stáhnout do souboru a zase nahrát. Udělejte to po důležitém zápase: vymazání dat prohlížeče
+  smaže i Uložené zápasy.
+- Aplikace běží jen v jednom okně, druhé se zamkne.
+- Bez internetu funguje otevřená ze souboru. Otevřená z webové adresy se po první návštěvě načte i bez připojení.
+- Data patří k prohlížeči a adrese: stejný zápas neuvidíte v jiném prohlížeči ani po otevření z jiné adresy.
+- Po obnovení aplikace už nejde použít Zpět na dřívější kroky. Opravit je jde v Průběhu zápasu.
 
 ## Aplikace Stadionu
 

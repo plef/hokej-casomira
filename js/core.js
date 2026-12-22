@@ -19,6 +19,7 @@
 
     function createGame(profile) {
         return {
+            id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
             profile: { ...profile },
             running: false,
             period: 1,
@@ -313,6 +314,18 @@
         return state;
     }
 
+    /* Whether there is anything that must not get lost. */
+    function hasData(game) {
+        return Boolean(game.played || game.events.length || game.saves.length || game.shootout.length);
+    }
+
+    /* A rough check of a loaded backup, so that a wrong file does not break the application. */
+    function isGame(game) {
+        const lists = ['events', 'penalties', 'expired', 'saves', 'shootout'];
+        return Boolean(game && game.profile && game.profile.periods && game.profile.periodMin && game.goalies
+            && game.goalie && game.info && lists.every((name) => Array.isArray(game[name])));
+    }
+
     /* "1:30" is minutes and seconds, "1,5" or "2" are minutes. Returns null for invalid input. */
     function parseDuration(text) {
         const value = text.trim().replace(',', '.');
@@ -366,6 +379,8 @@
         addShot,
         removeShot,
         shootoutState,
+        hasData,
+        isGame,
         parseDuration,
         formatTime,
         formatPlayed,

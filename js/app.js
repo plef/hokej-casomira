@@ -1,8 +1,7 @@
 /* User interface: rendering, keyboard shortcuts and persistence. */
-(function () {
+function main() {
     'use strict';
 
-    const STORAGE_KEY = 'hokej-casomira-2';
     const TEAMS = { home: 'Domácí', away: 'Hosté' };
     const ACTIONS = {
         toggle: ['Start / stop', 'Space'],
@@ -18,7 +17,8 @@
     const FORMS = ['#penalty-form', '#goal-form', '#goalie-form'];
     const $ = (selector) => document.querySelector(selector);
 
-    const saved = load();
+    const store = Store.create(localStorage);
+    const saved = store.load();
     const settings = {
         profileId: saved.profileId || 'extraliga',
         profiles: { ...structuredClone(Core.PROFILES), ...saved.profiles },
@@ -27,7 +27,11 @@
     };
     Object.assign(settings.keys, saved.keys);
     let game = saved.game || Core.createGame(settings.profiles[settings.profileId]);
-    game.running = false; // never resume on its own after a reload
+    /* Never resume on its own, only offer to take off the time the application was closed. */
+    if (game.running && saved.savedAt) {
+        game.lostMs = Math.max(0, Date.now() - saved.savedAt);
+    }
+    game.running = false;
     let history = [];
     let lastTick = performance.now();
     let formTeam = null;
@@ -36,16 +40,8 @@
     let suggestion = null;
     let layout = null;
 
-    function load() {
-        try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        } catch {
-            return {};
-        }
-    }
-
     function save() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...settings, game }));
+        $('#storage-warning').hidden = store.save({ ...settings, game, savedAt: Date.now() });
     }
 
     function teamName(team) {
@@ -74,6 +70,9 @@
     function toggle() {
         act(() => {
             game.running = !game.running && !game.breakLeft && Core.timeLeft(game) > 0;
+            if (game.running) {
+                delete game.lostMs;
+            }
             if (game.running && !game.info.start) {
                 const now = new Date();
                 game.info.start = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -237,13 +236,75 @@
         $('#shootout').hidden = true;
     }
 
-    function newGame() {
-        const { place, timekeeper } = game.info;
-        game = Core.createGame(settings.profiles[settings.profileId]);
-        Object.assign(game.info, { place, timekeeper });
+    /* Puts the current match into the archive and continues with another one. */
+    function openGame(next) {
+        advance();
+        game.running = false;
+        if (Core.hasData(game) && !store.archive(game)) {
+            alert('Zápas se nepodařilo uložit, proto zůstává otevřený. Stáhněte si zálohu.');
+            return false;
+        }
+        game = next;
+        game.running = false;
+        const profile = Object.entries(settings.profiles).find(([, item]) => item.name === game.profile.name);
+        if (profile) {
+            [settings.profileId] = profile;
+            $('#profile').value = settings.profileId;
+        }
         resetScreen();
         save();
         render();
+        return true;
+    }
+
+    function newGame() {
+        const { place, timekeeper } = game.info;
+        const next = Core.createGame(settings.profiles[settings.profileId]);
+        Object.assign(next.info, { place, timekeeper });
+        return openGame(next);
+    }
+
+    function download(data) {
+        const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+        const link = make('a', { href: URL.createObjectURL(blob) });
+        link.download = `zapas-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    function renderArchive() {
+        const items = store.archived().map(({ savedAt, game: item }) => {
+            const teams = `${item.info.home || TEAMS.home} – ${item.info.away || TEAMS.away}`;
+            const result = `${Core.score(item, 'home')}:${Core.score(item, 'away')}`;
+            const title = `${new Date(savedAt).toLocaleString('cs-CZ')}  ${item.profile.name}  ${teams}  ${result}`;
+            const button = make('button', { type: 'button', textContent: 'Obnovit' });
+            button.addEventListener('click', () => {
+                if (openGame(structuredClone(item))) {
+                    $('#archive').close();
+                }
+            });
+            return make('li', {}, make('span', { textContent: title }), button);
+        });
+        $('#archive ul').replaceChildren(...items);
+    }
+
+    async function importBackup(input) {
+        const [file] = input.files;
+        input.value = '';
+        if (!file) {
+            return;
+        }
+        let next = null;
+        try {
+            next = JSON.parse(await file.text());
+        } catch {
+            next = null;
+        }
+        if (!Core.isGame(next)) {
+            alert('Soubor není záloha zápasu.');
+        } else if (openGame(next)) {
+            $('#archive').close();
+        }
     }
 
     const run = {
@@ -350,7 +411,18 @@
         document.querySelectorAll('#shootout form').forEach(shootoutColumn);
     }
 
+    function renderRestored() {
+        $('#restored').hidden = !game.lostMs;
+        if (game.lostMs) {
+            const lost = Core.formatTime(game.lostMs);
+            $('#restored span').textContent = 'Zápas je obnovený. Časomíra při zavření běžela a teď stojí. '
+                + `Od zavření uplynulo ${lost}, porovnejte s tabulí.`;
+            $('#subtract').textContent = `Odečíst ${lost}`;
+        }
+    }
+
     function render() {
+        renderRestored();
         const inBreak = game.breakLeft > 0;
         const finished = Core.isFinished(game);
         $('#clock').textContent = Core.formatTime(inBreak ? game.breakLeft : Core.timeLeft(game));
@@ -488,7 +560,7 @@
     }
     $('#profile').value = settings.profileId;
     $('#profile').addEventListener('change', (event) => {
-        const untouched = !game.played && !game.events.length && !game.saves.length;
+        const untouched = !Core.hasData(game);
         if (untouched || confirm('Změna profilu začne nový zápas. Pokračovat?')) {
             settings.profileId = event.target.value;
             if (untouched) {
@@ -503,7 +575,24 @@
         }
         event.target.blur();
     });
-    $('#new-game').addEventListener('click', () => confirm('Začít nový zápas? Zápis tohoto se smaže.') && newGame());
+    $('#new-game').addEventListener('click', () => {
+        if (confirm('Začít nový zápas? Tento zůstane v Uložených zápasech.')) {
+            newGame();
+        }
+    });
+    $('#open-archive').addEventListener('click', () => {
+        renderArchive();
+        $('#archive').showModal();
+    });
+    $('#export').addEventListener('click', () => download(game));
+    $('#import').addEventListener('change', (event) => importBackup(event.target));
+    $('#subtract').addEventListener('click', () => act(() => {
+        game.running = true;
+        Core.tick(game, game.lostMs);
+        game.running = false;
+        delete game.lostMs;
+    }));
+    $('#keep-time').addEventListener('click', () => act(() => delete game.lostMs));
     $('#next-period').addEventListener('click', () => {
         if (!Core.timeLeft(game) || confirm('Část ještě neskončila. Přejít na další?')) {
             act(() => Core.nextPeriod(game));
@@ -676,10 +765,17 @@
         $('#focus-warning').hidden = true;
     });
     window.addEventListener('beforeunload', (event) => {
-        if (game.running) {
+        if (game.running || Core.hasData(game)) {
             event.preventDefault();
         }
     });
+    /* Save the exact state whenever the window is hidden or closed. */
+    for (const type of ['pagehide', 'visibilitychange']) {
+        window.addEventListener(type, () => {
+            advance();
+            save();
+        });
+    }
     if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
         navigator.keyboard.getLayoutMap().then((map) => {
             layout = map;
@@ -700,6 +796,34 @@
         }
     }, 100);
 
+    save();
     render();
     renderStadion();
+    /* Ask the browser not to throw the data away when it runs out of space. */
+    if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist();
+    }
+}
+
+/* Only one window may work with the match, two would overwrite each other. */
+(function () {
+    'use strict';
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('sw.js');
+    }
+    document.querySelector('#retry').addEventListener('click', () => location.reload());
+    if (!navigator.locks) {
+        main();
+        return;
+    }
+    navigator.locks.request('hokej-casomira', { ifAvailable: true }, (lock) => {
+        if (!lock) {
+            document.querySelector('#locked').hidden = false;
+            document.querySelector('main').hidden = true;
+            return undefined;
+        }
+        main();
+        return new Promise(() => {}); // held until the window is closed
+    });
 })();
