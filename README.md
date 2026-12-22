@@ -23,8 +23,8 @@ Hodnoty jde upravit v Nastavení.
 ## Zvuky
 
 - Siréna na konci třetiny či poločasu, v Nastavení ji jde vypnout.
-- Hlášení poslední minuty zápasu (znělka a hlas), ve výchozím stavu zapnuté, v Nastavení ho jde vypnout.
-  Hlas závisí na češtině nainstalované v počítači; tlačítkem Vyzkoušet hlášení ho ověřte před zápasem.
+- Mluvené hlášení poslední minuty zápasu, ve výchozím stavu zapnuté, v Nastavení ho jde vypnout.
+  Hlas jde v Nastavení vybrat z českých hlasů počítače, automaticky se použije nainstalovaný; tlačítkem Vyzkoušet hlášení ho ověřte před zápasem.
 - Siréna na konci přestávky a zvuky gólu a vyloučení.
 
 ## Klávesy

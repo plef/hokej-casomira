@@ -26,6 +26,7 @@ function main() {
         stadionUrl: saved.stadionUrl || '',
         periodHorn: saved.periodHorn !== false,
         lastMinute: saved.lastMinute !== false,
+        voice: saved.voice || '',
     };
     Object.assign(settings.keys, saved.keys);
     let game = saved.game || Core.createGame(settings.profiles[settings.profileId]);
@@ -60,7 +61,7 @@ function main() {
             Sound.penalty();
         }
         if (events.lastMinute && settings.lastMinute) {
-            Sound.lastMinute();
+            Sound.lastMinute(settings.voice);
         }
     }
 
@@ -480,7 +481,22 @@ function main() {
         }
     }
 
+    /* Voices differ between computers, a chosen one that is missing here stays selectable. */
+    function renderVoices(selected) {
+        const voices = Sound.czechVoices();
+        const options = voices.map((voice) => new Option(
+            voice.localService ? voice.name : `${voice.name} (vyžaduje internet)`,
+            voice.name,
+        ));
+        if (selected && !voices.some((voice) => voice.name === selected)) {
+            options.push(new Option(`${selected} (na tomto počítači chybí)`, selected));
+        }
+        $('#voice').replaceChildren(new Option('Automaticky', ''), ...options);
+        $('#voice').value = selected;
+    }
+
     function renderSettings() {
+        renderVoices(settings.voice);
         $('#stadion-url').value = settings.stadionUrl;
         $('#period-horn').checked = settings.periodHorn;
         $('#last-minute').checked = settings.lastMinute;
@@ -730,6 +746,7 @@ function main() {
         }
         settings.periodHorn = $('#period-horn').checked;
         settings.lastMinute = $('#last-minute').checked;
+        settings.voice = $('#voice').value;
         if ($('#stadion-url').checkValidity()) {
             settings.stadionUrl = $('#stadion-url').value;
         }
@@ -740,7 +757,10 @@ function main() {
         });
         renderStadion();
     });
-    $('#test-last-minute').addEventListener('click', () => Sound.lastMinute());
+    $('#test-last-minute').addEventListener('click', () => Sound.lastMinute($('#voice').value));
+    if (window.speechSynthesis) {
+        speechSynthesis.addEventListener('voiceschanged', () => renderVoices($('#voice').value));
+    }
     $('#bindings').addEventListener('click', (event) => {
         const button = event.target.closest('[data-bind]');
         if (!button) {
