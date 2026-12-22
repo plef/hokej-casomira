@@ -32,6 +32,8 @@ Pravidla soutěží (Hobby Hokej Brno, přečteno 22. 12. 2026):
 
 - Start, stop a ruční oprava času. [hotovo]
 - Gól zastaví čas. [hotovo]
+- Čas se spouští ve chvíli, kdy rozhodčí vhodí puk. Při opakovaném vhazování jedna klávesa vrátí čas i tresty
+  na stav před posledním spuštěním. [hotovo]
 
 ## 4. Tresty
 

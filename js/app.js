@@ -7,6 +7,7 @@ function main() {
     const GOAL_FILES = { home: 'goal', away: 'goal-away' };
     const ACTIONS = {
         toggle: ['Start / stop', 'Space'],
+        rewind: ['Vrátit poslední spuštění', 'KeyR'],
         goalHome: ['Gól domácí', 'KeyQ'],
         goalAway: ['Gól hosté', 'KeyP'],
         saveHome: ['Zákrok domácího brankáře', 'KeyA'],
@@ -78,7 +79,11 @@ function main() {
 
     function toggle() {
         act(() => {
-            game.running = !game.running && !game.breakLeft && Core.timeLeft(game) > 0;
+            if (!game.running && !game.breakLeft && Core.timeLeft(game) > 0) {
+                Core.startClock(game);
+            } else {
+                game.running = false;
+            }
             if (game.running) {
                 Sound.stopGoal(); // a long goal song must not go on during play
                 delete game.lostMs;
@@ -86,6 +91,22 @@ function main() {
             if (game.running && !game.info.start) {
                 const now = new Date();
                 game.info.start = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            }
+        });
+    }
+
+    /* A repeated face-off: back to the time the clock was last started at. Backspace takes it back. */
+    function rewind() {
+        act(() => {
+            const start = game.lastStart;
+            const ran = Core.rewind(game);
+            if (ran) {
+                history.push(() => {
+                    game.running = true;
+                    Core.tick(game, ran);
+                    game.running = false;
+                    game.lastStart = start;
+                });
             }
         });
     }
@@ -319,6 +340,7 @@ function main() {
 
     const run = {
         toggle,
+        rewind,
         goalHome: () => goal('home'),
         goalAway: () => goal('away'),
         saveHome: () => addSave('home'),
@@ -433,6 +455,7 @@ function main() {
 
     function render() {
         renderRestored();
+        $('#rewind').disabled = !Core.sinceStart(game);
         const inBreak = game.breakLeft > 0;
         const finished = Core.isFinished(game);
         $('#clock').textContent = Core.formatTime(inBreak ? game.breakLeft : Core.timeLeft(game));
@@ -682,6 +705,7 @@ function main() {
         }
     });
     $('#toggle').addEventListener('click', toggle);
+    $('#rewind').addEventListener('click', rewind);
     $('#horn').addEventListener('click', run.horn);
     $('#undo').addEventListener('click', undo);
     $('#suggestion-yes').addEventListener('click', () => answerSuggestion(true));

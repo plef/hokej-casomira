@@ -38,6 +38,7 @@ Klávesy se určují podle fyzické polohy, popisky odpovídají anglické kláv
 | Klávesa | Akce |
 |---------|------|
 | Mezerník | start / stop časomíry i trestů |
+| R | opakované bully: zastaví čas a vrátí ho i s tresty na stav před posledním spuštěním |
 | Q / P | gól domácí / hosté (zastaví čas) |
 | A / L | zákrok brankáře domácích / hostů |
 | Z (na české Y) / M | vyloučení domácí / hosté |

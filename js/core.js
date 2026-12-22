@@ -154,6 +154,26 @@
         game.penalties.sort((a, b) => a.id - b.id);
     }
 
+    /* How much the clock has run since it was last started, for a face-off that has to be repeated. */
+    function sinceStart(game) {
+        const start = game.lastStart;
+        return start && start.period === game.period ? Math.max(0, game.elapsed - start.elapsed) : 0;
+    }
+
+    function startClock(game) {
+        game.running = true;
+        game.lastStart = { period: game.period, elapsed: game.elapsed };
+    }
+
+    /* Stops the clock and takes the last run back, penalties included. Returns the time returned. */
+    function rewind(game) {
+        const ran = sinceStart(game);
+        game.running = false;
+        correctClock(game, ran);
+        delete game.lastStart;
+        return ran;
+    }
+
     function nextPeriod(game) {
         game.running = false;
         game.breakLeft = 0;
@@ -362,6 +382,9 @@
         runningPenalties,
         tick,
         correctClock,
+        sinceStart,
+        startClock,
+        rewind,
         nextPeriod,
         addGoal,
         addPenalty,

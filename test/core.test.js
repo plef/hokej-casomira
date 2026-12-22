@@ -71,6 +71,22 @@ test('the last minute is reported once and only in the last period', () => {
     assert.strictEqual(Core.tick(game, 2000).lastMinute, false);
 });
 
+test('a repeated face-off takes the last run back, penalties included', () => {
+    const game = Core.createGame(Core.PROFILES.extraliga);
+    const penalty = Core.addPenalty(game, 'home', '3', 'minor', 60000);
+    Core.startClock(game);
+    Core.tick(game, 59000);
+    game.running = false;
+    Core.startClock(game);
+    Core.tick(game, 2500);
+    assert.strictEqual(game.penalties.length, 0);
+    assert.strictEqual(Core.rewind(game), 2500);
+    assert.strictEqual(game.running, false);
+    assert.strictEqual(game.elapsed, 59000);
+    assert.strictEqual(serving(game, penalty.id).remaining, 1000);
+    assert.strictEqual(Core.rewind(game), 0);
+});
+
 test('events are timed from the start of the match', () => {
     const game = startedGame();
     game.period = 2;
