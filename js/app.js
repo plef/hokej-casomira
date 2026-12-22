@@ -3,6 +3,8 @@ function main() {
     'use strict';
 
     const TEAMS = { home: 'Domácí', away: 'Hosté' };
+    /* Names of the own goal files; the home one keeps the name from before the teams were told apart. */
+    const GOAL_FILES = { home: 'goal', away: 'goal-away' };
     const ACTIONS = {
         toggle: ['Start / stop', 'Space'],
         goalHome: ['Gól domácí', 'KeyQ'],
@@ -27,7 +29,7 @@ function main() {
         periodHorn: saved.periodHorn !== false,
         lastMinute: saved.lastMinute !== false,
         voice: saved.voice || '',
-        goalSound: saved.goalSound || 'fanfare',
+        goalSounds: { home: saved.goalSound || 'fanfare', away: saved.goalSound || 'fanfare', ...saved.goalSounds },
     };
     Object.assign(settings.keys, saved.keys);
     let game = saved.game || Core.createGame(settings.profiles[settings.profileId]);
@@ -97,7 +99,7 @@ function main() {
             suggestion = penalty && penalty.id;
             openGoalForm(id);
         });
-        Sound.goal(settings.goalSound, store.recording('goal'));
+        Sound.goal(settings.goalSounds[team], store.recording(GOAL_FILES[team]));
     }
 
     function addSave(team) {
@@ -503,15 +505,17 @@ function main() {
         $('#voice').value = selected === Sound.RECORDING && !recorded ? '' : selected;
     }
 
-    function renderGoalSounds(selected) {
-        const recorded = Boolean(store.recording('goal'));
+    const goalBlock = (team, part) => $(`[data-goal="${team}"] ${part}`);
+
+    function renderGoalSound(team, selected) {
+        const recorded = Boolean(store.recording(GOAL_FILES[team]));
         const options = Object.entries(Sound.GOAL_SOUNDS).map(([id, { name }]) => new Option(name, id));
         if (recorded) {
             options.unshift(new Option('Vlastní soubor', Sound.RECORDING));
         }
-        $('#goal-sound').replaceChildren(...options, new Option('Bez zvuku', 'none'));
-        $('#goal-sound').value = selected === Sound.RECORDING && !recorded ? 'fanfare' : selected;
-        $('#delete-goal-recording').hidden = !recorded;
+        goalBlock(team, 'select').replaceChildren(...options, new Option('Bez zvuku', 'none'));
+        goalBlock(team, 'select').value = selected === Sound.RECORDING && !recorded ? 'fanfare' : selected;
+        goalBlock(team, '.delete').hidden = !recorded;
     }
 
     /* Accepts a short file the browser can really play. */
@@ -521,8 +525,8 @@ function main() {
         if (!file) {
             return;
         }
-        if (file.size > 1024 * 1024) {
-            alert('Soubor je příliš velký, nejvýše 1 MB.');
+        if (file.size > 700 * 1024) {
+            alert('Soubor je příliš velký, nejvýše 700 kB.');
             return;
         }
         const dataUrl = await new Promise((resolve) => {
@@ -547,7 +551,10 @@ function main() {
 
     function renderSettings() {
         renderVoices(settings.voice);
-        renderGoalSounds(settings.goalSound);
+        for (const team of Object.keys(TEAMS)) {
+            goalBlock(team, 'legend').textContent = `Zvuk gólu: ${teamName(team)}`;
+            renderGoalSound(team, settings.goalSounds[team]);
+        }
         $('#stadion-url').value = settings.stadionUrl;
         $('#period-horn').checked = settings.periodHorn;
         $('#last-minute').checked = settings.lastMinute;
@@ -798,7 +805,9 @@ function main() {
         settings.periodHorn = $('#period-horn').checked;
         settings.lastMinute = $('#last-minute').checked;
         settings.voice = $('#voice').value;
-        settings.goalSound = $('#goal-sound').value;
+        for (const team of Object.keys(TEAMS)) {
+            settings.goalSounds[team] = goalBlock(team, 'select').value;
+        }
         if ($('#stadion-url').checkValidity()) {
             settings.stadionUrl = $('#stadion-url').value;
         }
@@ -815,17 +824,22 @@ function main() {
     $('#recording').addEventListener('change', (event) => {
         loadRecording(event.target, 'announcement', renderVoices);
     });
-    $('#goal-recording').addEventListener('change', (event) => {
-        loadRecording(event.target, 'goal', renderGoalSounds);
-    });
-    $('#test-goal').addEventListener('click', () => Sound.goal($('#goal-sound').value, store.recording('goal')));
-    $('#delete-goal-recording').addEventListener('click', () => {
-        if (confirm('Smazat vlastní zvuk gólu?')) {
-            Sound.stopGoal();
-            store.saveRecording('goal', '');
-            renderGoalSounds('fanfare');
-        }
-    });
+    for (const team of Object.keys(TEAMS)) {
+        const name = GOAL_FILES[team];
+        goalBlock(team, 'input').addEventListener('change', (event) => {
+            loadRecording(event.target, name, (selected) => renderGoalSound(team, selected));
+        });
+        goalBlock(team, '.test').addEventListener('click', () => {
+            Sound.goal(goalBlock(team, 'select').value, store.recording(name));
+        });
+        goalBlock(team, '.delete').addEventListener('click', () => {
+            if (confirm('Smazat vlastní zvuk gólu?')) {
+                Sound.stopGoal();
+                store.saveRecording(name, '');
+                renderGoalSound(team, 'fanfare');
+            }
+        });
+    }
     $('#settings').addEventListener('close', () => Sound.stopGoal());
     $('#delete-recording').addEventListener('click', () => {
         if (confirm('Smazat vlastní nahrávku?')) {

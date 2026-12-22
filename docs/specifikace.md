@@ -104,7 +104,7 @@ Na výšku formátu A4:
 - Hlášení, že běží poslední minuta zápasu (jen v poslední části), výchozí zapnuté a vypínatelné. [hotovo]
 - Hlas hlášení jde vybrat z českých a anglických hlasů; s anglickým zazní hlášení anglicky. Bez znělky. [hotovo]
 - Místo hlasu jde použít vlastní nahrávku, uloženou jen v prohlížeči. [hotovo]
-- Zvuk gólu jde vybrat z několika variant, vypnout nebo nahradit vlastním souborem. [hotovo]
+- Zvuk gólu jde pro domácí i hosty zvlášť vybrat, vypnout nebo nahradit vlastním souborem. [hotovo]
 - Hlášení vyloučených mluveným slovem. [později]
 
 ## 8. Aplikace Stadionu (tjsb.cz, krasohala)

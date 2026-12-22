@@ -183,12 +183,19 @@
                 <label>Vlastní nahrávka <input id="recording" type="file" accept="audio/*"></label>
                 <button id="delete-recording" type="button">Smazat nahrávku</button>
             </fieldset>
-            <fieldset>
-                <legend>Zvuk gólu</legend>
-                <label>Zvuk <select id="goal-sound" class="voice"></select></label>
-                <button id="test-goal" type="button">Vyzkoušet zvuk gólu</button>
-                <label>Vlastní soubor <input id="goal-recording" type="file" accept="audio/*"></label>
-                <button id="delete-goal-recording" type="button">Smazat soubor</button>
+            <fieldset data-goal="home">
+                <legend>Zvuk gólu: domácí</legend>
+                <label>Zvuk <select class="voice"></select></label>
+                <button class="test" type="button">Vyzkoušet zvuk gólu</button>
+                <label>Vlastní soubor <input type="file" accept="audio/*"></label>
+                <button class="delete" type="button">Smazat soubor</button>
+            </fieldset>
+            <fieldset data-goal="away">
+                <legend>Zvuk gólu: hosté</legend>
+                <label>Zvuk <select class="voice"></select></label>
+                <button class="test" type="button">Vyzkoušet zvuk gólu</button>
+                <label>Vlastní soubor <input type="file" accept="audio/*"></label>
+                <button class="delete" type="button">Smazat soubor</button>
             </fieldset>
             <fieldset>
                 <legend>Klávesy (klikněte a stiskněte novou)</legend>
