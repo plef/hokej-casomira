@@ -30,12 +30,14 @@ test('the archive keeps one copy of every match, newest first', () => {
 
 test('the own recording is kept apart from the match', () => {
     const store = Store.create(fakeStorage());
-    assert.strictEqual(store.recording(), '');
-    store.saveRecording('data:audio/wav;base64,AAAA');
+    assert.strictEqual(store.recording('announcement'), '');
+    store.saveRecording('announcement', 'data:audio/wav;base64,AAAA');
+    store.saveRecording('goal', 'data:audio/wav;base64,BBBB');
     store.save({ game: null });
-    assert.strictEqual(store.recording(), 'data:audio/wav;base64,AAAA');
-    store.saveRecording('');
-    assert.strictEqual(store.recording(), '');
+    assert.strictEqual(store.recording('announcement'), 'data:audio/wav;base64,AAAA');
+    assert.strictEqual(store.recording('goal'), 'data:audio/wav;base64,BBBB');
+    store.saveRecording('announcement', '');
+    assert.strictEqual(store.recording('announcement'), '');
 });
 
 test('damaged data are kept aside and a full storage is reported', () => {

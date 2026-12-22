@@ -27,7 +27,9 @@ Hodnoty jde upravit v Nastavení.
   Hlas jde v Nastavení vybrat z českých a anglických hlasů (anglický hlásí anglicky); tlačítkem Vyzkoušet hlášení ho ověřte před zápasem.
 - Místo hlasu jde v Nastavení nahrát vlastní nahrávku (m4a, mp3 nebo wav, do 1 MB). Zůstává jen v tomto
   prohlížeči. Osobní hlas z macOS webová stránka použít nemůže.
-- Siréna na konci přestávky a zvuky gólu a vyloučení.
+- Zvuk gólu jde v Nastavení vybrat (fanfára, lodní siréna, varhany, bez zvuku) nebo nahrát vlastní soubor
+  do 1 MB. Spuštění časomíry ho ukončí.
+- Siréna na konci přestávky a zvuk vyloučení.
 
 ## Klávesy
 

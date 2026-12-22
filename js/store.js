@@ -6,7 +6,8 @@
     const ARCHIVE_KEY = `${KEY}-archive`;
     const BROKEN_KEY = `${KEY}-broken`;
     const ARCHIVE_SIZE = 30;
-    const RECORDING_KEY = `${KEY}-recording`;
+    /* The announcement keeps the key without a suffix, so that an uploaded one is not lost. */
+    const recordingKey = (name) => `${KEY}-recording${name === 'announcement' ? '' : `-${name}`}`;
 
     function create(storage) {
         function read(key, fallback) {
@@ -38,9 +39,9 @@
             load: () => read(KEY, {}),
             save: (data) => write(KEY, JSON.stringify(data)),
             archived,
-            /* The own announcement as a data URL, apart from the match, which is saved every second. */
-            recording: () => storage.getItem(RECORDING_KEY) || '',
-            saveRecording: (dataUrl) => write(RECORDING_KEY, dataUrl),
+            /* Own sounds as data URLs, apart from the match, which is saved every second. */
+            recording: (name) => storage.getItem(recordingKey(name)) || '',
+            saveRecording: (name, dataUrl) => write(recordingKey(name), dataUrl),
             /* Newest first; a match that is archived again replaces its older copy. */
             archive(game, savedAt = Date.now()) {
                 const others = archived().filter((entry) => entry.game.id !== game.id);

@@ -27,6 +27,7 @@ function main() {
         periodHorn: saved.periodHorn !== false,
         lastMinute: saved.lastMinute !== false,
         voice: saved.voice || '',
+        goalSound: saved.goalSound || 'fanfare',
     };
     Object.assign(settings.keys, saved.keys);
     let game = saved.game || Core.createGame(settings.profiles[settings.profileId]);
@@ -61,7 +62,7 @@ function main() {
             Sound.penalty();
         }
         if (events.lastMinute && settings.lastMinute) {
-            Sound.lastMinute(settings.voice, store.recording());
+            Sound.lastMinute(settings.voice, store.recording('announcement'));
         }
     }
 
@@ -77,6 +78,7 @@ function main() {
         act(() => {
             game.running = !game.running && !game.breakLeft && Core.timeLeft(game) > 0;
             if (game.running) {
+                Sound.stopGoal(); // a long goal song must not go on during play
                 delete game.lostMs;
             }
             if (game.running && !game.info.start) {
@@ -95,7 +97,7 @@ function main() {
             suggestion = penalty && penalty.id;
             openGoalForm(id);
         });
-        Sound.goal();
+        Sound.goal(settings.goalSound, store.recording('goal'));
     }
 
     function addSave(team) {
@@ -489,7 +491,7 @@ function main() {
             const network = voice.localService ? '' : ', vyžaduje internet';
             return new Option(`${voice.name} (${language}${network})`, voice.name);
         });
-        const recorded = Boolean(store.recording());
+        const recorded = Boolean(store.recording('announcement'));
         if (recorded) {
             options.unshift(new Option('Vlastní nahrávka', Sound.RECORDING));
         }
@@ -501,15 +503,26 @@ function main() {
         $('#voice').value = selected === Sound.RECORDING && !recorded ? '' : selected;
     }
 
+    function renderGoalSounds(selected) {
+        const recorded = Boolean(store.recording('goal'));
+        const options = Object.entries(Sound.GOAL_SOUNDS).map(([id, { name }]) => new Option(name, id));
+        if (recorded) {
+            options.unshift(new Option('Vlastní soubor', Sound.RECORDING));
+        }
+        $('#goal-sound').replaceChildren(...options, new Option('Bez zvuku', 'none'));
+        $('#goal-sound').value = selected === Sound.RECORDING && !recorded ? 'fanfare' : selected;
+        $('#delete-goal-recording').hidden = !recorded;
+    }
+
     /* Accepts a short file the browser can really play. */
-    async function loadRecording(input) {
+    async function loadRecording(input, name, show) {
         const [file] = input.files;
         input.value = '';
         if (!file) {
             return;
         }
         if (file.size > 1024 * 1024) {
-            alert('Nahrávka je příliš velká, nejvýše 1 MB. Stačí pár sekund.');
+            alert('Soubor je příliš velký, nejvýše 1 MB.');
             return;
         }
         const dataUrl = await new Promise((resolve) => {
@@ -525,15 +538,16 @@ function main() {
         });
         if (!playable) {
             alert('Tento soubor prohlížeč neumí přehrát. Zkuste m4a, mp3 nebo wav.');
-        } else if (!store.saveRecording(dataUrl)) {
-            alert('Nahrávku se nepodařilo uložit do prohlížeče.');
+        } else if (!store.saveRecording(name, dataUrl)) {
+            alert('Soubor se nepodařilo uložit do prohlížeče.');
         } else {
-            renderVoices(Sound.RECORDING);
+            show(Sound.RECORDING);
         }
     }
 
     function renderSettings() {
         renderVoices(settings.voice);
+        renderGoalSounds(settings.goalSound);
         $('#stadion-url').value = settings.stadionUrl;
         $('#period-horn').checked = settings.periodHorn;
         $('#last-minute').checked = settings.lastMinute;
@@ -784,6 +798,7 @@ function main() {
         settings.periodHorn = $('#period-horn').checked;
         settings.lastMinute = $('#last-minute').checked;
         settings.voice = $('#voice').value;
+        settings.goalSound = $('#goal-sound').value;
         if ($('#stadion-url').checkValidity()) {
             settings.stadionUrl = $('#stadion-url').value;
         }
@@ -794,11 +809,27 @@ function main() {
         });
         renderStadion();
     });
-    $('#test-last-minute').addEventListener('click', () => Sound.lastMinute($('#voice').value, store.recording()));
-    $('#recording').addEventListener('change', (event) => loadRecording(event.target));
+    $('#test-last-minute').addEventListener('click', () => {
+        Sound.lastMinute($('#voice').value, store.recording('announcement'));
+    });
+    $('#recording').addEventListener('change', (event) => {
+        loadRecording(event.target, 'announcement', renderVoices);
+    });
+    $('#goal-recording').addEventListener('change', (event) => {
+        loadRecording(event.target, 'goal', renderGoalSounds);
+    });
+    $('#test-goal').addEventListener('click', () => Sound.goal($('#goal-sound').value, store.recording('goal')));
+    $('#delete-goal-recording').addEventListener('click', () => {
+        if (confirm('Smazat vlastní zvuk gólu?')) {
+            Sound.stopGoal();
+            store.saveRecording('goal', '');
+            renderGoalSounds('fanfare');
+        }
+    });
+    $('#settings').addEventListener('close', () => Sound.stopGoal());
     $('#delete-recording').addEventListener('click', () => {
         if (confirm('Smazat vlastní nahrávku?')) {
-            store.saveRecording('');
+            store.saveRecording('announcement', '');
             renderVoices('');
         }
     });
