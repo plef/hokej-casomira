@@ -1,0 +1,335 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #10151c;
+    color: #eef2f7;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+main {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 100vh;
+}
+
+#panel {
+    flex: 1 1 30rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+#stadion {
+    flex: 2 1 36rem;
+    display: flex;
+    flex-direction: column;
+}
+
+#frame {
+    flex: 1;
+    min-height: 70vh;
+    border: 0;
+    background: #fff;
+}
+
+header, footer, .adjust, #penalty-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+button, select, input {
+    font: inherit;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #47566b;
+    border-radius: 0.4rem;
+    background: #222c39;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.big {
+    font-size: 1.4rem;
+    padding: 0.5rem;
+}
+
+#clock {
+    font-size: 6rem;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: #ff6b5e;
+}
+
+#clock.running {
+    color: #54e08a;
+}
+
+.teams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.team {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+}
+
+.team h2 {
+    margin: 0;
+}
+
+.score {
+    font-size: 3rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.goal {
+    background: #1d5c38;
+}
+
+.penalty {
+    background: #7a4a12;
+}
+
+.minus {
+    font-size: 0.8rem;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.3rem;
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+}
+
+li.waiting {
+    opacity: 0.55;
+}
+
+kbd {
+    font-size: 0.8rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 0.3rem;
+}
+
+.warning {
+    padding: 0.5rem 1rem;
+    background: #ffd34d;
+    color: #201800;
+    text-align: center;
+}
+
+#focus-warning {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 1;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+dialog {
+    background: #1a222d;
+    color: inherit;
+    border: 1px solid #47566b;
+    border-radius: 0.5rem;
+}
+
+dialog label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.4rem;
+}
+
+.warning button {
+    color: #eef2f7;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+button.selected {
+    background: #7a4a12;
+    border-color: #ffd34d;
+}
+
+.save {
+    background: #1f4a73;
+}
+
+#clock.break {
+    color: #ffd34d;
+}
+
+.entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.entry input, #shootout input {
+    width: 5rem;
+    font-size: 1.5rem;
+}
+
+.team > ul {
+    min-height: 5.4rem;
+}
+
+.goalie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.goalie span {
+    flex-basis: 100%;
+}
+
+h3, h4 {
+    margin: 0.5rem 0;
+    text-align: center;
+}
+
+#shootout form {
+    text-align: center;
+}
+
+#log ol {
+    margin: 0;
+    padding: 0;
+}
+
+#log li {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 1rem;
+}
+
+#log li > button {
+    margin-left: auto;
+}
+
+#log input {
+    width: 2.5rem;
+    margin-left: 0.3rem;
+    padding: 0.2rem;
+}
+
+#report {
+    min-height: 100vh;
+    background: #fff;
+    color: #000;
+    color-scheme: light;
+}
+
+#report nav {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    padding: 1rem;
+    background: #10151c;
+    color: #eef2f7;
+}
+
+#report article {
+    max-width: 180mm;
+    margin: 0 auto;
+    padding: 1rem;
+    font-size: 11pt;
+}
+
+#report h1 {
+    font-size: 16pt;
+    text-align: center;
+}
+
+#report h2 {
+    margin: 0.8rem 0 0.3rem;
+    font-size: 12pt;
+}
+
+#report table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#report th, #report td {
+    border: 1px solid #555;
+    padding: 0.15rem 0.4rem;
+    text-align: left;
+}
+
+#report tr {
+    break-inside: avoid;
+}
+
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: 3rem;
+    break-inside: avoid;
+}
+
+.signatures span {
+    flex: 1;
+    border-top: 1px solid #000;
+    text-align: center;
+}
+
+@page {
+    size: A4 portrait;
+    margin: 12mm;
+}
+
+@media print {
+    body {
+        background: #fff;
+    }
+
+    main, #report nav, #focus-warning {
+        display: none !important;
+    }
+
+    #report article {
+        max-width: none;
+        padding: 0;
+    }
+}

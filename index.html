@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hokejová časomíra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="focus-warning" class="warning" hidden>
+        Klávesy teď patří aplikaci Stadionu. Klikněte sem, aby zase ovládaly časomíru.
+    </div>
+    <main>
+        <section id="panel">
+            <header>
+                <select id="profile" aria-label="Profil soutěže"></select>
+                <span id="period"></span>
+                <button id="next-period" type="button">Další část</button>
+                <button id="open-info" type="button">Údaje o zápase</button>
+                <button id="open-report" type="button">Zápis (PDF)</button>
+                <button id="new-game" type="button">Nový zápas</button>
+                <button id="open-settings" type="button">Nastavení</button>
+            </header>
+
+            <div id="clock">0:00</div>
+            <div class="adjust">
+                <button type="button" data-adjust="-10">−10 s</button>
+                <button type="button" data-adjust="-1">−1 s</button>
+                <button type="button" data-adjust="1">+1 s</button>
+                <button type="button" data-adjust="10">+10 s</button>
+            </div>
+            <button id="toggle" type="button" class="big"></button>
+
+            <div id="suggestion" class="warning" hidden>
+                <span></span>
+                <button id="suggestion-yes" type="button">Ano (Enter)</button>
+                <button id="suggestion-no" type="button">Ne (Esc)</button>
+            </div>
+
+            <form id="penalty-form" class="entry" hidden autocomplete="off">
+                <strong></strong>
+                <label>Číslo hráče <input id="penalty-player" inputmode="numeric" maxlength="2"></label>
+                <span id="penalty-types"></span>
+                <label>Délka <input id="penalty-duration" inputmode="decimal" maxlength="6"></label>
+                <button type="submit">Vyloučit (Enter)</button>
+                <button type="button" data-close>Zrušit (Esc)</button>
+                <small>Druh trestu: šipky nahoru a dolů</small>
+            </form>
+            <form id="goal-form" class="entry" hidden autocomplete="off">
+                <strong></strong>
+                <label>Střelec <input data-field="scorer" inputmode="numeric" maxlength="2"></label>
+                <label>1. asistence <input data-field="assist1" inputmode="numeric" maxlength="2"></label>
+                <label>2. asistence <input data-field="assist2" inputmode="numeric" maxlength="2"></label>
+                <button type="button" data-close>Hotovo (Esc)</button>
+            </form>
+            <form id="goalie-form" class="entry" hidden autocomplete="off">
+                <strong></strong>
+                <label>Číslo brankáře <input id="goalie-number" inputmode="numeric" maxlength="2"></label>
+                <button type="submit">Vystřídat (Enter)</button>
+                <button id="goalie-rename" type="button">Jen opravit číslo</button>
+                <button type="button" data-close>Zrušit (Esc)</button>
+            </form>
+
+            <div class="teams">
+                <div class="team" data-team="home">
+                    <h2></h2>
+                    <div class="score">0</div>
+                    <ul></ul>
+                    <button type="button" class="big goal">Gól <kbd data-key="goalHome"></kbd></button>
+                    <button type="button" class="big penalty">Vyloučení <kbd data-key="penaltyHome"></kbd></button>
+                    <button type="button" class="big save">Zákrok <kbd data-key="saveHome"></kbd></button>
+                    <div class="goalie">
+                        <span></span>
+                        <button type="button" class="change">Střídání brankáře</button>
+                        <button type="button" class="unsave">−1 zákrok</button>
+                    </div>
+                </div>
+                <div class="team" data-team="away">
+                    <h2></h2>
+                    <div class="score">0</div>
+                    <ul></ul>
+                    <button type="button" class="big goal">Gól <kbd data-key="goalAway"></kbd></button>
+                    <button type="button" class="big penalty">Vyloučení <kbd data-key="penaltyAway"></kbd></button>
+                    <button type="button" class="big save">Zákrok <kbd data-key="saveAway"></kbd></button>
+                    <div class="goalie">
+                        <span></span>
+                        <button type="button" class="change">Střídání brankáře</button>
+                        <button type="button" class="unsave">−1 zákrok</button>
+                    </div>
+                </div>
+            </div>
+
+            <footer>
+                <button id="horn" type="button">Siréna <kbd data-key="horn"></kbd></button>
+                <button id="undo" type="button">Zpět <kbd data-key="undo"></kbd></button>
+                <button id="open-shootout" type="button">Nájezdy (play-off)</button>
+            </footer>
+
+            <section id="shootout" hidden>
+                <h3></h3>
+                <div class="teams">
+                    <form data-team="home" autocomplete="off"></form>
+                    <form data-team="away" autocomplete="off"></form>
+                </div>
+            </section>
+
+            <section id="log">
+                <h3>Průběh zápasu</h3>
+                <ol></ol>
+            </section>
+        </section>
+
+        <section id="stadion" hidden>
+            <div class="warning">Stadion se zatím neřídí automaticky: start a stop proveďte i tam.</div>
+            <iframe id="frame" title="Aplikace Stadionu"></iframe>
+        </section>
+    </main>
+
+    <section id="report" hidden>
+        <nav>
+            <button id="print" type="button">Tisknout / uložit PDF</button>
+            <button id="close-report" type="button">Zpět do časomíry (Esc)</button>
+        </nav>
+        <article></article>
+    </section>
+
+    <dialog id="info">
+        <form method="dialog">
+            <h2>Údaje o zápase</h2>
+            <label>Datum a čas začátku <input data-info="start" type="datetime-local"></label>
+            <label>Místo <input data-info="place"></label>
+            <label>Domácí <input data-info="home"></label>
+            <label>Hosté <input data-info="away"></label>
+            <label>1. rozhodčí <input data-info="referee1"></label>
+            <label>2. rozhodčí <input data-info="referee2"></label>
+            <label>Časoměřič <input data-info="timekeeper"></label>
+            <button>Zavřít</button>
+        </form>
+    </dialog>
+
+    <dialog id="settings">
+        <form method="dialog">
+            <h2>Nastavení</h2>
+            <label>Adresa aplikace Stadionu <input id="stadion-url" type="url" placeholder="https://…"></label>
+            <fieldset>
+                <legend>Vybraný profil</legend>
+                <label>Počet částí <input id="set-periods" type="number" min="1" max="9"></label>
+                <label>Délka části (min) <input id="set-periodMin" type="number" min="1" max="60"></label>
+                <label>Trest (s) <input id="set-penaltySec" type="number" min="10" max="600"></label>
+                <label>Přestávka (s) <input id="set-breakSec" type="number" min="0" max="900"></label>
+            </fieldset>
+            <fieldset>
+                <legend>Klávesy (klikněte a stiskněte novou)</legend>
+                <div id="bindings"></div>
+            </fieldset>
+            <button>Zavřít</button>
+        </form>
+    </dialog>
+
+    <script src="js/core.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
