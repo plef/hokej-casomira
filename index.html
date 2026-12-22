@@ -178,8 +178,10 @@
                 <legend>Zvuky</legend>
                 <label>Siréna na konci třetiny či poločasu <input id="period-horn" type="checkbox"></label>
                 <label>Hlášení poslední minuty zápasu <input id="last-minute" type="checkbox"></label>
-                <label>Hlas hlášení <select id="voice"></select></label>
+                <label>Hlas hlášení <select id="voice" class="voice"></select></label>
                 <button id="test-last-minute" type="button">Vyzkoušet hlášení</button>
+                <label>Vlastní nahrávka <input id="recording" type="file" accept="audio/*"></label>
+                <button id="delete-recording" type="button">Smazat nahrávku</button>
             </fieldset>
             <fieldset>
                 <legend>Klávesy (klikněte a stiskněte novou)</legend>

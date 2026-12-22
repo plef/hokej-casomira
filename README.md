@@ -24,7 +24,9 @@ Hodnoty jde upravit v Nastavení.
 
 - Siréna na konci třetiny či poločasu, v Nastavení ji jde vypnout.
 - Mluvené hlášení poslední minuty zápasu, ve výchozím stavu zapnuté, v Nastavení ho jde vypnout.
-  Hlas jde v Nastavení vybrat z českých hlasů počítače, automaticky se použije nainstalovaný; tlačítkem Vyzkoušet hlášení ho ověřte před zápasem.
+  Hlas jde v Nastavení vybrat z českých a anglických hlasů (anglický hlásí anglicky); tlačítkem Vyzkoušet hlášení ho ověřte před zápasem.
+- Místo hlasu jde v Nastavení nahrát vlastní nahrávku (m4a, mp3 nebo wav, do 1 MB). Zůstává jen v tomto
+  prohlížeči. Osobní hlas z macOS webová stránka použít nemůže.
 - Siréna na konci přestávky a zvuky gólu a vyloučení.
 
 ## Klávesy

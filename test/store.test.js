@@ -28,6 +28,16 @@ test('the archive keeps one copy of every match, newest first', () => {
     assert.deepStrictEqual(store.archived().map((entry) => entry.game.id), [first.id, second.id]);
 });
 
+test('the own recording is kept apart from the match', () => {
+    const store = Store.create(fakeStorage());
+    assert.strictEqual(store.recording(), '');
+    store.saveRecording('data:audio/wav;base64,AAAA');
+    store.save({ game: null });
+    assert.strictEqual(store.recording(), 'data:audio/wav;base64,AAAA');
+    store.saveRecording('');
+    assert.strictEqual(store.recording(), '');
+});
+
 test('damaged data are kept aside and a full storage is reported', () => {
     const storage = fakeStorage();
     storage.items.set('hokej-casomira-2', '{broken');

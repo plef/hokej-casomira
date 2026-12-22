@@ -61,7 +61,7 @@ function main() {
             Sound.penalty();
         }
         if (events.lastMinute && settings.lastMinute) {
-            Sound.lastMinute(settings.voice);
+            Sound.lastMinute(settings.voice, store.recording());
         }
     }
 
@@ -483,16 +483,53 @@ function main() {
 
     /* Voices differ between computers, a chosen one that is missing here stays selectable. */
     function renderVoices(selected) {
-        const voices = Sound.czechVoices();
-        const options = voices.map((voice) => new Option(
-            voice.localService ? voice.name : `${voice.name} (vyžaduje internet)`,
-            voice.name,
-        ));
-        if (selected && !voices.some((voice) => voice.name === selected)) {
+        const voices = Sound.voices();
+        const options = voices.map((voice) => {
+            const language = voice.lang.startsWith('cs') ? 'česky' : 'anglicky';
+            const network = voice.localService ? '' : ', vyžaduje internet';
+            return new Option(`${voice.name} (${language}${network})`, voice.name);
+        });
+        const recorded = Boolean(store.recording());
+        if (recorded) {
+            options.unshift(new Option('Vlastní nahrávka', Sound.RECORDING));
+        }
+        $('#delete-recording').hidden = !recorded;
+        if (selected && selected !== Sound.RECORDING && !voices.some((voice) => voice.name === selected)) {
             options.push(new Option(`${selected} (na tomto počítači chybí)`, selected));
         }
-        $('#voice').replaceChildren(new Option('Automaticky', ''), ...options);
-        $('#voice').value = selected;
+        $('#voice').replaceChildren(new Option('Automaticky (česky)', ''), ...options);
+        $('#voice').value = selected === Sound.RECORDING && !recorded ? '' : selected;
+    }
+
+    /* Accepts a short file the browser can really play. */
+    async function loadRecording(input) {
+        const [file] = input.files;
+        input.value = '';
+        if (!file) {
+            return;
+        }
+        if (file.size > 1024 * 1024) {
+            alert('Nahrávka je příliš velká, nejvýše 1 MB. Stačí pár sekund.');
+            return;
+        }
+        const dataUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.addEventListener('load', () => resolve(reader.result));
+            reader.readAsDataURL(file);
+        });
+        const playable = await new Promise((resolve) => {
+            const audio = new Audio();
+            audio.addEventListener('loadedmetadata', () => resolve(true));
+            audio.addEventListener('error', () => resolve(false));
+            audio.src = dataUrl;
+        });
+        if (!playable) {
+            alert('Tento soubor prohlížeč neumí přehrát. Zkuste m4a, mp3 nebo wav.');
+        } else if (!store.saveRecording(dataUrl)) {
+            alert('Nahrávku se nepodařilo uložit do prohlížeče.');
+        } else {
+            renderVoices(Sound.RECORDING);
+        }
     }
 
     function renderSettings() {
@@ -757,7 +794,14 @@ function main() {
         });
         renderStadion();
     });
-    $('#test-last-minute').addEventListener('click', () => Sound.lastMinute($('#voice').value));
+    $('#test-last-minute').addEventListener('click', () => Sound.lastMinute($('#voice').value, store.recording()));
+    $('#recording').addEventListener('change', (event) => loadRecording(event.target));
+    $('#delete-recording').addEventListener('click', () => {
+        if (confirm('Smazat vlastní nahrávku?')) {
+            store.saveRecording('');
+            renderVoices('');
+        }
+    });
     if (window.speechSynthesis) {
         speechSynthesis.addEventListener('voiceschanged', () => renderVoices($('#voice').value));
     }
